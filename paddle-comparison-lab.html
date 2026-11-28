@@ -810,7 +810,6 @@ function toggleTheme(){ var r=document.documentElement, n=r.getAttribute('data-t
     thickness:['corethicknessmm','corethickness','thickness'],
     deflection:['deflectionlbs','deflection'],
     spinRPM:['spinrpm','rpm'], serveSpeed:['servespeedmphpower','servespeed','servemph'],
-    punchVolley:['punchvolleyspeedmphpop','punchvolley','volley'],
     firepower:['firepower'], swingResist:['handspeedindex0100','handspeedindex','swingresistance0100','swingresistance','swingresist'],
     kewcor:['kewcor'], tiltZ:['tiltz'], tiltBand:['tiltband'],
     length:['lengthin','length'], width:['widthin','width'], handleLength:['handlelengthin','handlelength'],
@@ -821,7 +820,7 @@ function toggleTheme(){ var r=document.documentElement, n=r.getAttribute('data-t
     spinScaled:['spinscaledzscore','spinscaled'], powerScaled:['powerscaledzscore','powerscaled'],
     popScaled:['popscaledzscore','popscaled'], swingScaled:['swingscaledzscore','swingscaled'],
     twistScaled:['twistscaledzscore','twistscaled'], balanceScaled:['balancescaledzscore','balancescaled'],
-    spinZ:['spinzscore'], powerZ:['powerzscore'], popZ:['popzscore'],
+    spinZ:['spinzscore'], powerZ:['powerzscore'], popZ:['popblendz'],
     swingZ:['swingweightzscore'], twistZ:['twistweightzscore'], balanceZ:['balancepointzscore']
   };
   var TEXT={company:1,paddle:1,shape:1,build:1,process:1,spinCategory:1,cert:1,condition:1,warranty:1,surfaceTexture:1,surfaceLayup:1,coreType:1,discountCode:1,link:1,dateEntered:1,tiltBand:1};
@@ -1166,6 +1165,22 @@ function toggleTheme(){ var r=document.documentElement, n=r.getAttribute('data-t
   var RW=320, RH=300, RCX=160, RCY=150, RR=92;
   function pt(ang,rad){ var a=ang*Math.PI/180; return [RCX+rad*Math.cos(a), RCY-rad*Math.sin(a)]; }
 
+  // A missing axis (for example Pop on a paddle with no feel position yet) must never plot as 0,
+  // because 0 is a real score. The missing vertex is placed halfway between its two neighbors, so the
+  // outline runs straight past it and the point count stays the same for the animation.
+  function radarTargets(p){
+    var raw=AX.map(function(ax){ var x=p[ax.key]; return (x==null||isNaN(x))?null:Math.max(0,Math.min(100,x)); });
+    var pts=raw.map(function(v,i){ return v==null?null:pt(AX[i].ang, RR*v/100); });
+    return pts.map(function(q,i){
+      if(q) return q[0].toFixed(1)+','+q[1].toFixed(1);
+      var a=pts[(i+AX.length-1)%AX.length]||[RCX,RCY], b=pts[(i+1)%AX.length]||[RCX,RCY];
+      return ((a[0]+b[0])/2).toFixed(1)+','+((a[1]+b[1])/2).toFixed(1);
+    });
+  }
+  function missingAxisNote(p,ax,lp,anchor,ty,nWords){
+    var x=p[ax.key]; if(!(x==null||isNaN(x))) return '';
+    return '<text class="ax-label" style="font-size:9px;font-weight:500;opacity:.75" x="'+lp[0].toFixed(1)+'" y="'+(ty+(nWords>1?21:17)).toFixed(1)+'" text-anchor="'+anchor+'">not yet rated</text>';
+  }
   function radarSVG(p){
     var lines='', labels='';
     // 3 diameters
@@ -1185,6 +1200,7 @@ function toggleTheme(){ var r=document.documentElement, n=r.getAttribute('data-t
       } else {
         labels+='<text class="ax-label" x="'+lp[0].toFixed(1)+'" y="'+(ty+4).toFixed(1)+'" text-anchor="'+anchor+'">'+esc(ax.label)+'</text>';
       }
+      labels+=missingAxisNote(p,ax,lp,anchor,ty,words.length);
     });
     // Power and Pop are computed from KewCOR, so a paddle with no cannon test has no Power or
     // Pop score at all (not a low one). Plotting those axes at 0 would draw a real-looking
@@ -1195,11 +1211,7 @@ function toggleTheme(){ var r=document.documentElement, n=r.getAttribute('data-t
       return '<svg class="pcl-radar-svg pcl-radar-svg--disabled" viewBox="0 0 '+RW+' '+RH+'" preserveAspectRatio="xMidYMid meet">'
         + lines + labels + naTxt + '</svg>';
     }
-    var target=[];
-    AX.forEach(function(ax){
-      var v=Math.max(0,Math.min(100, p[ax.key]==null?0:p[ax.key]));
-      var tp=pt(ax.ang, RR*v/100); target.push(tp[0].toFixed(1)+','+tp[1].toFixed(1));
-    });
+    var target=radarTargets(p);
     // polygon starts collapsed at center; data-pts holds the targets to animate to
     var startPts=AX.map(function(){return RCX+','+RCY;}).join(' ');
     return '<svg class="pcl-radar-svg" viewBox="0 0 '+RW+' '+RH+'" preserveAspectRatio="xMidYMid meet">'
@@ -2180,7 +2192,7 @@ function toggleTheme(){ var r=document.documentElement, n=r.getAttribute('data-t
     var perf=
       perfCard('Spin RPM: '+(p.spinRPM?fmtInt(p.spinRPM):'—'), p.spinScaled, 'Spin Z-Score: '+(p.spinScaled!=null?Math.round(p.spinScaled)+'/100':'—'),true)
      +perfCard('Serve: '+(p.serveSpeed?fmt(p.serveSpeed)+' MPH':'—'), p.powerScaled, 'Power Z-Score: '+(p.powerScaled!=null?Math.round(p.powerScaled)+'/100':'—'),true)
-     +perfCard('Punch Volley: '+(p.punchVolley?fmt(p.punchVolley)+' MPH':'—'), p.popScaled, 'Pop Z-Score: '+(p.popScaled!=null?Math.round(p.popScaled)+'/100':'—'),true)
+     +perfCard(p.popScaled!=null?Math.round(p.popScaled)+'<small style="font-size:11px;font-weight:400">/100</small>':'<span style="font-size:13px;font-weight:600">Not yet rated</span>', p.popScaled, 'Pop',false,POP_TIP)
      +perfCard((p.firepower!=null?Math.round(p.firepower):'—')+'<small style="font-size:11px;font-weight:400">/100</small>', p.firepower, 'Firepower',false)
      +perfCard((p.swingResist!=null?Math.round(p.swingResist):'—')+'<small style="font-size:11px;font-weight:400">/100</small>', p.swingResist, 'Hand Speed/Maneuverability',false)
      +perfCard((p.kewcor!=null?p.kewcor.toFixed(4):'—'), p.kewcor!=null?((p.kewcor-0.34)/0.106*100):null, 'KewCOR',false);
@@ -2213,8 +2225,9 @@ function toggleTheme(){ var r=document.documentElement, n=r.getAttribute('data-t
       + '<div class="pcl-buy">'+priceLine+buy+'</div>'
       + '</div>';
   }
-  function perfCard(top,barVal,label,small){
-    return '<div class="perf-card"><div class="perf-num"'+(small?' style="font-size:14px"':'')+'>'+top+'</div>'
+  var POP_TIP='Pop is how quickly a paddle returns the ball on short, compact strokes, and how poppy it feels while doing it. Half of the score comes from the lab measurement of the paddle\'s liveliness and build, and half from where the paddle sits on the feel chart.';
+  function perfCard(top,barVal,label,small,tip){
+    return '<div class="perf-card"'+(tip?' title="'+esc(tip)+'"':'')+'><div class="perf-num"'+(small?' style="font-size:14px"':'')+'>'+top+'</div>'
       + '<div class="perf-bar-wrap"><div class="perf-bar-fill" style="width:'+pct100(barVal).toFixed(0)+'%"></div></div>'
       + '<div class="perf-label">'+esc(label)+'</div></div>';
   }

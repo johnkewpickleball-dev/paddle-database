@@ -115,7 +115,6 @@ window.JKPaddleReview = (function(){
     surfaceLayup:['surfacelayup','layup'], coreType:['coretype','core'],
     thickness:['corethicknessmm','corethickness','thickness'],
     spinRPM:['spinrpm','rpm'], serveSpeed:['servespeedmphpower','servespeed','servemph'],
-    punchVolley:['punchvolleyspeedmphpop','punchvolley','volley'],
     firepower:['firepower'], swingResist:['handspeedindex0100','handspeedindex','swingresistance0100','swingresistance','swingresist'],
     kewcor:['kewcor'],
     length:['lengthin','length'], width:['widthin','width'], handleLength:['handlelengthin','handlelength'],
@@ -126,7 +125,7 @@ window.JKPaddleReview = (function(){
     spinScaled:['spinscaledzscore','spinscaled'], powerScaled:['powerscaledzscore','powerscaled'],
     popScaled:['popscaledzscore','popscaled'], swingScaled:['swingscaledzscore','swingscaled'],
     twistScaled:['twistscaledzscore','twistscaled'], balanceScaled:['balancescaledzscore','balancescaled'],
-    spinZ:['spinzscore'], powerZ:['powerzscore'], popZ:['popzscore'],
+    spinZ:['spinzscore'], powerZ:['powerzscore'], popZ:['popblendz'],
     swingZ:['swingweightzscore'], twistZ:['twistweightzscore'], balanceZ:['balancepointzscore']
   };
   var TEXT={company:1,paddle:1,shape:1,build:1,process:1,spinCategory:1,cert:1,condition:1,warranty:1,surfaceTexture:1,surfaceLayup:1,coreType:1,discountCode:1,link:1,dateEntered:1};
@@ -178,15 +177,30 @@ window.JKPaddleReview = (function(){
   ];
   var RW=320, RH=300, RCX=160, RCY=150, RR=92;
   function pt(ang,rad){ var a=ang*Math.PI/180; return [RCX+rad*Math.cos(a), RCY-rad*Math.sin(a)]; }
+  // A missing axis (for example Pop on a paddle with no feel position yet) must never plot as 0,
+  // because 0 is a real score. The missing vertex is placed halfway between its two neighbors, so the
+  // outline runs straight past it and the point count stays the same for the animation.
+  function radarTargets(p){
+    var raw=AX.map(function(ax){ var x=p[ax.key]; return (x==null||isNaN(x))?null:Math.max(0,Math.min(100,x)); });
+    var pts=raw.map(function(v,i){ return v==null?null:pt(AX[i].ang, RR*v/100); });
+    return pts.map(function(q,i){
+      if(q) return q[0].toFixed(1)+','+q[1].toFixed(1);
+      var a=pts[(i+AX.length-1)%AX.length]||[RCX,RCY], b=pts[(i+1)%AX.length]||[RCX,RCY];
+      return ((a[0]+b[0])/2).toFixed(1)+','+((a[1]+b[1])/2).toFixed(1);
+    });
+  }
+  function missingAxisNote(p,ax,lp,anchor,ty,nWords){
+    var x=p[ax.key]; if(!(x==null||isNaN(x))) return '';
+    return '<text class="ax-label" style="font-size:9px;font-weight:500;opacity:.75" x="'+lp[0].toFixed(1)+'" y="'+(ty+(nWords>1?21:17)).toFixed(1)+'" text-anchor="'+anchor+'">not yet rated</text>';
+  }
   function radarSVG(p){
     var lines='', labels='', target=[];
     [[0,180],[60,240],[120,300]].forEach(function(pr){
       var a=pt(pr[0],RR), b=pt(pr[1],RR);
       lines+='<line class="ax-line" x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'"/>';
     });
+    target=radarTargets(p);
     AX.forEach(function(ax){
-      var v=Math.max(0,Math.min(100, p[ax.key]==null?0:p[ax.key]));
-      var tp=pt(ax.ang, RR*v/100); target.push(tp[0].toFixed(1)+','+tp[1].toFixed(1));
       var lp=pt(ax.ang, RR+16), c=Math.cos(ax.ang*Math.PI/180);
       var anchor = c>0.3?'start':(c<-0.3?'end':'middle');
       var words=ax.label.split(' '), ty=lp[1];
@@ -196,6 +210,7 @@ window.JKPaddleReview = (function(){
       } else {
         labels+='<text class="ax-label" x="'+lp[0].toFixed(1)+'" y="'+(ty+4).toFixed(1)+'" text-anchor="'+anchor+'">'+esc(ax.label)+'</text>';
       }
+      labels+=missingAxisNote(p,ax,lp,anchor,ty,words.length);
     });
     return '<svg viewBox="0 0 '+RW+' '+RH+'" preserveAspectRatio="xMidYMid meet" class="pcl-radar">'
       + lines + '<polygon class="radar-fill" points="'+target.join(' ')+'"></polygon>' + labels + '</svg>';
@@ -207,7 +222,7 @@ window.JKPaddleReview = (function(){
   /* ================= bullet chart (verbatim, static — no scroll animation needed here) ================= */
   var BULLET=[
     {label:'Power',        key:'powerZ',   lo:-2.51, hi:2.03},
-    {label:'Pop',          key:'popZ',     lo:-3.01, hi:1.87},
+    {label:'Pop',          key:'popZ',     lo:-2.75, hi:2.75},
     {label:'Spin',         key:'spinZ',    lo:-3.64, hi:1.65},
     {label:'Twist Weight', key:'twistZ',   lo:-3.56, hi:2.62},
     {label:'Swing Weight', key:'swingZ',   lo:-3.39, hi:3.50},

@@ -872,7 +872,7 @@ function applyFilters(forcedSort){
   else if(sort==='price-desc') filtered.sort((a,b)=>(b.price||0)-(a.price||0));
   else if(sort==='spin-desc') filtered.sort((a,b)=>(b.spinRPM||0)-(a.spinRPM||0));
   else if(sort==='power-desc') filtered.sort((a,b)=>(b.powerScore||0)-(a.powerScore||0));
-  else if(sort==='pop-desc') filtered.sort((a,b)=>(b.popScore||0)-(a.popScore||0));
+  else if(sort==='pop-desc') filtered.sort((a,b)=>{ const x=a.popScaled, y=b.popScaled; if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return y-x; }); // blank Pop (no feel position yet) sorts last
   else if(sort==='firepower-desc') filtered.sort((a,b)=>(b.firepower||0)-(a.firepower||0));
   else if(sort==='facearea-desc') filtered.sort((a,b)=>{const av=getFaceArea(a),bv=getFaceArea(b); if(av==null&&bv==null)return 0; if(av==null)return 1; if(bv==null)return -1; return bv-av;});
   else if(sort==='facearea-asc') filtered.sort((a,b)=>{const av=getFaceArea(a),bv=getFaceArea(b); if(av==null&&bv==null)return 0; if(av==null)return 1; if(bv==null)return -1; return av-bv;});
@@ -1958,11 +1958,10 @@ applyPaddleDeepLink();
       ['swingResist',['handspeedindex0100','handspeedindex','swingresistance0100','swingresistance','swingresist']],
       ['serveSpeed',['servespeedmph','servespeed','speed','servemph']],
       ['powerScore',['powerscore','powerzscore','power']],
-      ['punchVolley',['punchvolley','punchvolleys','volley']],
       ['spinScaled',['spinscaledzscore','spinscaledscore','spinscaled']],
       ['powerScaled',['powerscaledzscore','powerscaledscore','powerscaled']],
       ['popScaled',['popscaledzscore','popscaledscore','popscaled']],
-      ['popScore',['popscore','pop']],['firepower',['firepower']],['kewcor',['kewcor','kewcorscore']],
+      ['firepower',['firepower']],['kewcor',['kewcor','kewcorscore']],
       ['dateEntered',['dateentered','dateadded','entrydate','dateentered','added']],
       ['link',['linktopurchase','link','url','affiliatelink']],
     ];
@@ -2017,7 +2016,6 @@ applyPaddleDeepLink();
         swingWeight:parseNum(g(row,'swingWeight')), twistWeight:parseNum(g(row,'twistWeight')),
         balance:parseNum(g(row,'balance')), swingResist:parseNum(g(row,'swingResist')),
         serveSpeed:parseNum(g(row,'serveSpeed')), powerScore:parseNum(g(row,'powerScore')),
-        punchVolley:parseNum(g(row,'punchVolley')), popScore:parseNum(g(row,'popScore')),
         dateEntered:g(row,'dateEntered')||null,
         spinScaled:parseNum(g(row,'spinScaled')), powerScaled:parseNum(g(row,'powerScaled')),
         popScaled:parseNum(g(row,'popScaled')),
@@ -2030,7 +2028,7 @@ applyPaddleDeepLink();
   function applyFreshData(fresh) {
     if (!fresh || fresh.length < 10) return;
     // Only use fresh data if it has performance metrics (not just basic columns)
-    const hasPerf = fresh.filter(p => p.serveSpeed || p.firepower || p.powerScore || p.punchVolley).length;
+    const hasPerf = fresh.filter(p => p.serveSpeed || p.firepower || p.powerScore).length;
     const hasPerfRatio = hasPerf / fresh.length;
     if (hasPerfRatio < 0.05) return;
     PADDLES.length = 0;
