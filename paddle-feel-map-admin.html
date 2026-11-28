@@ -17,27 +17,40 @@
   .fm-head{padding:18px 20px 4px}
   .fm-head h1{margin:0;font-size:26px;letter-spacing:.5px;color:#ff8a00;text-transform:uppercase;font-weight:800}
   .fm-head .sub{color:var(--muted);font-size:13px;margin:4px 0 0}
-  .fm-wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;max-width:1120px;margin:8px auto 40px;padding:0 20px}
+  .fm-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;max-width:1460px;margin:8px auto 40px;padding:0 20px}
   @media(max-width:820px){ .fm-wrap{grid-template-columns:1fr} }
 
   /* ---- MAP ---- */
   .fm-stage{position:relative;width:100%}
-  .fm-map{position:relative;width:100%;aspect-ratio:1/1;margin:0 auto;max-width:620px;
+  .fm-map{position:relative;width:100%;aspect-ratio:1/1;margin:0 auto;max-width:min(900px,max(520px,calc(100vh - 150px)));overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
           background:radial-gradient(circle at 50% 50%, rgba(20,90,120,.55) 0%, rgba(6,26,38,.96) 70%);
           border-radius:18px;border:1px solid var(--line);box-shadow:0 0 40px rgba(34,211,238,.12) inset, 0 8px 30px rgba(0,0,0,.5)}
-  .fm-map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  .fm-grid{stroke:var(--line);fill:none}
-  .fm-grid-soft{stroke:var(--line2);fill:none}
-  .fm-tick{stroke:var(--line);stroke-width:.5}
-  .fm-axis{stroke:var(--accent);stroke-width:.7;opacity:.55}
-  .fm-center{fill:var(--accent)}
+  .fm-map.zoomed{cursor:grab} .fm-map.zoomed.panning{cursor:grabbing}
+  .fm-world{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;will-change:transform;--inv:1}
+  .fm-world svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .fm-world svg *{vector-effect:non-scaling-stroke}
+  .fm-centerdot{position:absolute;left:50%;top:50%;width:11px;height:11px;border-radius:50%;background:var(--accent);
+                transform:translate(-50%,-50%) scale(var(--inv));pointer-events:none}
+  .fm-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 auto 10px;max-width:min(900px,max(520px,calc(100vh - 150px)))}
+  .fm-tools button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 12px;
+                   font:700 13px 'DM Sans',system-ui,sans-serif;cursor:pointer;min-width:38px}
+  .fm-tools button:hover{background:var(--accent);color:#04141f;border-color:var(--accent)}
+  .fm-tools button.active{background:var(--accent);color:#04141f;border-color:var(--accent)}
+  .fm-tools .sp{flex:1}
+  .fm-viewnote{font-size:12px;color:var(--muted);flex-basis:100%;min-height:16px}
+  .fm-readout{position:absolute;left:12px;bottom:10px;z-index:7;font:600 11.5px 'DM Mono',ui-monospace,Menlo,monospace;color:var(--muted);
+              background:rgba(4,20,31,.72);padding:3px 8px;border-radius:7px;pointer-events:none;font-variant-numeric:tabular-nums}
+  .fm-grid{stroke:var(--line);fill:none;stroke-width:4px}
+  .fm-grid-soft{stroke:var(--line2);fill:none;stroke-width:3px}
+  .fm-tick{stroke:var(--line);stroke-width:2px}
+  .fm-axis{stroke:var(--accent);stroke-width:2.5px;opacity:.55}
   .fm-edge{position:absolute;color:#fff;font-weight:800;letter-spacing:1px;font-size:clamp(13px,2.4vw,19px);
            text-shadow:0 0 10px rgba(34,211,238,.5);pointer-events:none;z-index:3}
   .fm-edge.top{top:1.5%;left:50%;transform:translateX(-50%)}
   .fm-edge.bottom{bottom:1.5%;left:50%;transform:translateX(-50%)}
   .fm-edge.left{left:2%;top:50%;transform:translateY(-50%)}
   .fm-edge.right{right:2%;top:50%;transform:translateY(-50%)}
-  .fm-arrow{stroke:#fff;stroke-width:1.1;fill:none;opacity:.85}
+  .fm-arrow{stroke:#fff;stroke-width:4px;fill:none;opacity:.85}
 
   .fm-quad{position:absolute;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
            background:rgba(6,26,38,.85);border:1.5px solid var(--accent);color:var(--accent);font-weight:800;font-size:13px;
@@ -52,7 +65,7 @@
   .fm-markers{position:absolute;inset:0;z-index:5;pointer-events:none}
   /* The marker is anchored on the DOT only; the label floats to the side so it
      never shifts the recorded position. */
-  .fm-dot{position:absolute;width:14px;height:14px;transform:translate(-50%,-50%);
+  .fm-dot{position:absolute;width:14px;height:14px;transform:translate(-50%,-50%) scale(var(--inv,1));
           cursor:grab;touch-action:none;user-select:none;pointer-events:auto}
   .fm-dot:active{cursor:grabbing}
   .fm-dot .pt{display:block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 8px rgba(0,0,0,.6)}
@@ -60,6 +73,9 @@
               font-size:11px;font-weight:700;color:#fff;background:rgba(4,20,31,.78);padding:1px 6px;border-radius:6px;
               max-width:150px;overflow:hidden;text-overflow:ellipsis}
   .fm-dot.off{display:none}
+  .fm-dot.l .nm{left:auto;right:20px}
+  .fm-map.showall .fm-dot.off{display:block;opacity:.5}
+  .fm-map.showall .fm-dot.off .pt{border-style:dashed}
 
   /* ---- PANEL ---- */
   .fm-panel{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:16px;height:max-content}
@@ -115,20 +131,31 @@
 
   <div class="fm-wrap">
     <div class="fm-stage">
+      <div class="fm-tools" id="fmTools">
+        <button type="button" id="fmZoomOut" title="Zoom out" aria-label="Zoom out">&minus;</button>
+        <button type="button" id="fmZoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+        <button type="button" id="fmReset" title="Fit the whole map">Reset view</button>
+        <span class="sp"></span>
+        <button type="button" id="fmShowAll" title="Temporarily display every paddle, including ones hidden on the public chart">Show all paddles</button>
+        <div class="fm-viewnote" id="fmViewNote">Scroll or pinch to zoom, drag the background to move. Drag a dot to reposition it.</div>
+      </div>
       <div class="fm-map" id="fmMap">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <rect class="fm-grid" x="10" y="10" width="80" height="80" rx="6"/>
-          <rect class="fm-grid-soft" x="23.33" y="23.33" width="53.34" height="53.34" rx="4.5"/>
-          <rect class="fm-grid-soft" x="36.67" y="36.67" width="26.66" height="26.66" rx="3"/>
-          <line class="fm-axis" x1="10" y1="50" x2="90" y2="50"/>
-          <line class="fm-axis" x1="50" y1="10" x2="50" y2="90"/>
-          <g id="fmTicks"></g>
-          <path class="fm-arrow" d="M50 11 l-2.2 3 M50 11 l2.2 3"/>
-          <path class="fm-arrow" d="M89 50 l-3 -2.2 M89 50 l-3 2.2"/>
-          <path class="fm-arrow" d="M50 89 l-2.2 -3 M50 89 l2.2 -3"/>
-          <path class="fm-arrow" d="M11 50 l3 -2.2 M11 50 l3 2.2"/>
-          <circle class="fm-center" cx="50" cy="50" r="1.2"/>
-        </svg>
+        <div class="fm-world" id="fmWorld">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <rect class="fm-grid" x="10" y="10" width="80" height="80" rx="6"/>
+            <rect class="fm-grid-soft" x="23.33" y="23.33" width="53.34" height="53.34" rx="4.5"/>
+            <rect class="fm-grid-soft" x="36.67" y="36.67" width="26.66" height="26.66" rx="3"/>
+            <line class="fm-axis" x1="10" y1="50" x2="90" y2="50"/>
+            <line class="fm-axis" x1="50" y1="10" x2="50" y2="90"/>
+            <g id="fmTicks"></g>
+            <path class="fm-arrow" d="M50 11 l-2.2 3 M50 11 l2.2 3"/>
+            <path class="fm-arrow" d="M89 50 l-3 -2.2 M89 50 l-3 2.2"/>
+            <path class="fm-arrow" d="M50 89 l-2.2 -3 M50 89 l2.2 -3"/>
+            <path class="fm-arrow" d="M11 50 l3 -2.2 M11 50 l3 2.2"/>
+          </svg>
+          <div class="fm-centerdot"></div>
+          <div class="fm-markers" id="fmMarkers"></div>
+        </div>
         <span class="fm-edge top">STIFF</span>
         <span class="fm-edge bottom">SOFT</span>
         <span class="fm-edge left">DENSE</span>
@@ -137,7 +164,7 @@
         <button class="fm-quad b" data-q="B" title="Stiff + Hollow">B</button>
         <button class="fm-quad c" data-q="C" title="Soft + Dense">C</button>
         <button class="fm-quad d" data-q="D" title="Soft + Hollow">D</button>
-        <div class="fm-markers" id="fmMarkers"></div>
+        <div class="fm-readout" id="fmReadout">zoom 1.0&times;</div>
       </div>
     </div>
 
@@ -193,7 +220,8 @@
   var paddles = [];     // {company,paddle} from DB
   var items = [];       // {company,paddle,x,y,on,color}
   var listFilter = '';  // current "On the map" search text
-  var elMap=document.getElementById('fmMap'), elMarkers=document.getElementById('fmMarkers'),
+  var showAll = false;  // view-only: also display paddles hidden on the public chart (nothing is saved)
+  var elMap=document.getElementById('fmMap'), elWorld=document.getElementById('fmWorld'), elMarkers=document.getElementById('fmMarkers'),
       elList=document.getElementById('fmList'), elSel=document.getElementById('fmSelect'),
       elAdd=document.getElementById('fmAdd'), elStatus=document.getElementById('fmStatus'),
       elSelSearch=document.getElementById('fmSelSearch'), elListSearch=document.getElementById('fmListSearch');
@@ -261,13 +289,14 @@
     elMarkers.innerHTML='';
     items.forEach(function(it,idx){
       var d=document.createElement('div');
-      d.className='fm-dot'+(it.on?'':' off');
+      d.className='fm-dot'+(it.on?'':' off')+(it.x>3.0?' l':'');
       d.style.left=xPct(it.x)+'%'; d.style.top=yPct(it.y)+'%';
       d.dataset.idx=idx;
       d.innerHTML='<span class="pt" style="background:'+it.color+'"></span><span class="nm">'+esc(it.paddle)+'</span>';
       elMarkers.appendChild(d);
       attachDrag(d, idx);
     });
+    updateViewNote();
     // list — alphabetized by paddle name, optionally filtered by search text.
     // idx always refers to the item's real position in items[], so eye/del/drag
     // keep working regardless of the on-screen sort/filter order.
@@ -291,7 +320,7 @@
   function updateOne(idx){
     var it=items[idx];
     var dot=elMarkers.querySelector('.fm-dot[data-idx="'+idx+'"]');
-    if(dot){ dot.style.left=xPct(it.x)+'%'; dot.style.top=yPct(it.y)+'%'; }
+    if(dot){ dot.style.left=xPct(it.x)+'%'; dot.style.top=yPct(it.y)+'%'; dot.classList.toggle('l', it.x>3.0); }
     var li=elList.querySelector('.fm-li[data-idx="'+idx+'"]'); if(li){ var xy=li.querySelector('.xy'); if(xy) xy.textContent=fmt(it.x)+', '+fmt(it.y); }
   }
 
@@ -301,11 +330,11 @@
       ev.preventDefault(); dot.setPointerCapture(ev.pointerId);
       // Remember where on the dot the user grabbed, so it tracks the cursor
       // exactly instead of snapping its center to the pointer.
-      var r0=elMap.getBoundingClientRect(), S0=r0.width;
+      var r0=elWorld.getBoundingClientRect(), S0=r0.width;
       var offX=(ev.clientX-r0.left)-xPct(items[idx].x)/100*S0;
       var offY=(ev.clientY-r0.top)-yPct(items[idx].y)/100*S0;
       function move(e){
-        var r=elMap.getBoundingClientRect(), S=r.width;
+        var r=elWorld.getBoundingClientRect(), S=r.width;
         var px=clamp((e.clientX-r.left)-offX, PAD*S, (1-PAD)*S);
         var py=clamp((e.clientY-r.top)-offY, PAD*S, (1-PAD)*S);
         var x=round10(clamp(((px/S*100)-50)/HALF*5, -5, 5));
@@ -358,6 +387,91 @@
   });
   elSelSearch.addEventListener('input', function(){ renderSelect(elSelSearch.value); });
   elListSearch.addEventListener('input', function(){ listFilter=elListSearch.value; render(); });
+
+  /* ============================ ZOOM / PAN ============================ */
+  var MAXZ = 12, view = {s:1, tx:0, ty:0};
+  var elReadout=document.getElementById('fmReadout'), elViewNote=document.getElementById('fmViewNote'),
+      elShowAll=document.getElementById('fmShowAll');
+  function clampView(){
+    var W=elMap.clientWidth, H=elMap.clientHeight;
+    view.s=clamp(view.s,1,MAXZ);
+    view.tx=clamp(view.tx, W-W*view.s, 0); view.ty=clamp(view.ty, H-H*view.s, 0);
+  }
+  function applyView(){
+    clampView();
+    elWorld.style.transform='translate('+view.tx.toFixed(2)+'px,'+view.ty.toFixed(2)+'px) scale('+view.s.toFixed(4)+')';
+    elWorld.style.setProperty('--inv',(1/view.s).toFixed(4));
+    elMap.classList.toggle('zoomed',view.s>1.001);
+    elReadout.textContent='zoom '+view.s.toFixed(1)+'\u00d7';
+  }
+  function zoomAt(cx,cy,factor){
+    var ns=clamp(view.s*factor,1,MAXZ); factor=ns/view.s;
+    view.tx=cx-(cx-view.tx)*factor; view.ty=cy-(cy-view.ty)*factor; view.s=ns; applyView();
+  }
+  function mapPt(e){ var r=elMap.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+  elMap.addEventListener('wheel',function(e){
+    e.preventDefault();
+    var p=mapPt(e);
+    zoomAt(p.x,p.y,Math.exp(-e.deltaY*(e.ctrlKey?0.012:0.0018)));
+  },{passive:false});
+  elMap.addEventListener('dblclick',function(e){
+    if(e.target.closest('.fm-dot,.fm-quad')) return;
+    var p=mapPt(e); zoomAt(p.x,p.y,2);
+  });
+  // drag the background to pan; two fingers to pinch-zoom and pan
+  var ptrs={};
+  function ptrList(){ return Object.keys(ptrs).map(function(k){return ptrs[k];}); }
+  elMap.addEventListener('pointerdown',function(e){
+    if(e.target.closest('.fm-dot,.fm-quad')) return;
+    ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+    try{ elMap.setPointerCapture(e.pointerId); }catch(err){}
+    elMap.classList.add('panning');
+  });
+  elMap.addEventListener('pointermove',function(e){
+    // live coordinate readout (feel units under the cursor)
+    var r=elWorld.getBoundingClientRect();
+    if(r.width){
+      var fx=(e.clientX-r.left)/r.width*100, fy=(e.clientY-r.top)/r.width*100;
+      var gx=(fx-50)/HALF*5, gy=(50-fy)/HALF*5;
+      if(Math.abs(gx)<=5.6 && Math.abs(gy)<=5.6) elReadout.textContent='X '+fmt(gx)+'  Y '+fmt(gy)+'  \u00b7  zoom '+view.s.toFixed(1)+'\u00d7';
+      else elReadout.textContent='zoom '+view.s.toFixed(1)+'\u00d7';
+    }
+    if(!ptrs[e.pointerId]) return;
+    var before=ptrList(), prev=ptrs[e.pointerId];
+    ptrs[e.pointerId]={x:e.clientX,y:e.clientY};
+    var now=ptrList();
+    if(now.length===1){
+      view.tx+=e.clientX-prev.x; view.ty+=e.clientY-prev.y; applyView();
+    } else if(now.length>=2){
+      var a0=before[0],b0=before[1],a1=now[0],b1=now[1];
+      var d0=Math.hypot(a0.x-b0.x,a0.y-b0.y)||1, d1=Math.hypot(a1.x-b1.x,a1.y-b1.y)||1;
+      var rect=elMap.getBoundingClientRect();
+      var c0x=(a0.x+b0.x)/2-rect.left, c0y=(a0.y+b0.y)/2-rect.top, c1x=(a1.x+b1.x)/2-rect.left, c1y=(a1.y+b1.y)/2-rect.top;
+      view.tx+=c1x-c0x; view.ty+=c1y-c0y; zoomAt(c1x,c1y,d1/d0);
+    }
+  });
+  function endPtr(e){ delete ptrs[e.pointerId]; if(!Object.keys(ptrs).length) elMap.classList.remove('panning'); }
+  elMap.addEventListener('pointerup',endPtr); elMap.addEventListener('pointercancel',endPtr);
+  elMap.addEventListener('pointerleave',function(){ elReadout.textContent='zoom '+view.s.toFixed(1)+'\u00d7'; });
+  document.getElementById('fmZoomIn').addEventListener('click',function(){ zoomAt(elMap.clientWidth/2,elMap.clientHeight/2,1.5); });
+  document.getElementById('fmZoomOut').addEventListener('click',function(){ zoomAt(elMap.clientWidth/2,elMap.clientHeight/2,1/1.5); });
+  document.getElementById('fmReset').addEventListener('click',function(){ view={s:1,tx:0,ty:0}; applyView(); });
+  window.addEventListener('resize',applyView);
+
+  // "Show all paddles": a view-only toggle. It never changes a paddle's on/off flag in the sheet, so
+  // turning it off returns to exactly the same subset (the one the public chart shows).
+  function updateViewNote(){
+    if(!elViewNote) return;
+    var hidden=items.filter(function(it){return !it.on;}).length;
+    elMap.classList.toggle('showall',showAll);
+    elShowAll.classList.toggle('active',showAll);
+    elShowAll.textContent=showAll?'Back to current view':'Show all paddles';
+    elViewNote.textContent = showAll
+      ? ('Showing every paddle. The '+hidden+' hidden on the public chart are faded with dashed outlines. View only: nothing is saved or changed.')
+      : ('Scroll or pinch to zoom, drag the background to move. Drag a dot to reposition it.'+(hidden?(' '+hidden+' paddle'+(hidden===1?' is':'s are')+' hidden on the public chart.'):''));
+  }
+  elShowAll.addEventListener('click',function(){ showAll=!showAll; updateViewNote(); });
+  applyView();
 
   /* ============================ OVERLAY ============================ */
   var ov=document.getElementById('fmOv'), box=document.getElementById('fmBox');
