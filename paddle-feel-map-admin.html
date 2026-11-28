@@ -26,11 +26,11 @@
           background:radial-gradient(circle at 50% 50%, rgba(20,90,120,.55) 0%, rgba(6,26,38,.96) 70%);
           border-radius:18px;border:1px solid var(--line);box-shadow:0 0 40px rgba(34,211,238,.12) inset, 0 8px 30px rgba(0,0,0,.5)}
   .fm-map.zoomed{cursor:grab} .fm-map.zoomed.panning{cursor:grabbing}
-  .fm-world{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;will-change:transform;--inv:1}
+  .fm-world{position:absolute;left:0;top:0;width:100%;height:100%}
   .fm-world svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .fm-world svg *{vector-effect:non-scaling-stroke}
   .fm-centerdot{position:absolute;left:50%;top:50%;width:11px;height:11px;border-radius:50%;background:var(--accent);
-                transform:translate(-50%,-50%) scale(var(--inv));pointer-events:none}
+                transform:translate(-50%,-50%);pointer-events:none}
   .fm-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 auto 10px;max-width:min(900px,max(520px,calc(100vh - 150px)))}
   .fm-tools button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 12px;
                    font:700 13px 'DM Sans',system-ui,sans-serif;cursor:pointer;min-width:38px}
@@ -65,7 +65,7 @@
   .fm-markers{position:absolute;inset:0;z-index:5;pointer-events:none}
   /* The marker is anchored on the DOT only; the label floats to the side so it
      never shifts the recorded position. */
-  .fm-dot{position:absolute;width:14px;height:14px;transform:translate(-50%,-50%) scale(var(--inv,1));
+  .fm-dot{position:absolute;width:14px;height:14px;transform:translate(-50%,-50%);
           cursor:grab;touch-action:none;user-select:none;pointer-events:auto}
   .fm-dot:active{cursor:grabbing}
   .fm-dot .pt{display:block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 8px rgba(0,0,0,.6)}
@@ -141,7 +141,7 @@
       </div>
       <div class="fm-map" id="fmMap">
         <div class="fm-world" id="fmWorld">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <svg id="fmSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <rect class="fm-grid" x="10" y="10" width="80" height="80" rx="6"/>
             <rect class="fm-grid-soft" x="23.33" y="23.33" width="53.34" height="53.34" rx="4.5"/>
             <rect class="fm-grid-soft" x="36.67" y="36.67" width="26.66" height="26.66" rx="3"/>
@@ -241,6 +241,23 @@
   function xPct(x){return 50 + (x/5)*HALF;}
   function yPct(y){return 50 - (y/5)*HALF;}
 
+  /* view state: pixel = unit/100 * W * s + t. Dots are positioned in real pixels and the grid is an SVG whose
+     viewBox follows the zoom, so nothing is bitmap-scaled and every zoom level renders at full resolution. */
+  var view = {s:1, tx:0, ty:0};
+  function mapW(){ return elMap.clientWidth || 1; }
+  function px(unitPct){ return unitPct/100*mapW()*view.s; }
+  function posDot(dot,it){
+    dot.style.left=Math.round(px(xPct(it.x))+view.tx)+'px';
+    dot.style.top=Math.round(px(yPct(it.y))+view.ty)+'px';
+    dot.classList.toggle('l', it.x>3.0);
+  }
+  function posAll(){
+    var ds=elMarkers.querySelectorAll('.fm-dot');
+    for(var i=0;i<ds.length;i++){ posDot(ds[i], items[+ds[i].dataset.idx]); }
+    var cd=document.querySelector('.fm-centerdot');
+    if(cd){ cd.style.left=Math.round(px(50)+view.tx)+'px'; cd.style.top=Math.round(px(50)+view.ty)+'px'; }
+  }
+
   function setStatus(msg, cls){ elStatus.textContent=msg||''; elStatus.className='fm-status'+(cls?(' '+cls):''); }
 
   /* ============================ TICKS ============================ */
@@ -290,10 +307,10 @@
     items.forEach(function(it,idx){
       var d=document.createElement('div');
       d.className='fm-dot'+(it.on?'':' off')+(it.x>3.0?' l':'');
-      d.style.left=xPct(it.x)+'%'; d.style.top=yPct(it.y)+'%';
       d.dataset.idx=idx;
       d.innerHTML='<span class="pt" style="background:'+it.color+'"></span><span class="nm">'+esc(it.paddle)+'</span>';
       elMarkers.appendChild(d);
+      posDot(d,it);
       attachDrag(d, idx);
     });
     updateViewNote();
@@ -320,7 +337,7 @@
   function updateOne(idx){
     var it=items[idx];
     var dot=elMarkers.querySelector('.fm-dot[data-idx="'+idx+'"]');
-    if(dot){ dot.style.left=xPct(it.x)+'%'; dot.style.top=yPct(it.y)+'%'; dot.classList.toggle('l', it.x>3.0); }
+    if(dot) posDot(dot,it);
     var li=elList.querySelector('.fm-li[data-idx="'+idx+'"]'); if(li){ var xy=li.querySelector('.xy'); if(xy) xy.textContent=fmt(it.x)+', '+fmt(it.y); }
   }
 
@@ -330,15 +347,15 @@
       ev.preventDefault(); dot.setPointerCapture(ev.pointerId);
       // Remember where on the dot the user grabbed, so it tracks the cursor
       // exactly instead of snapping its center to the pointer.
-      var r0=elWorld.getBoundingClientRect(), S0=r0.width;
-      var offX=(ev.clientX-r0.left)-xPct(items[idx].x)/100*S0;
-      var offY=(ev.clientY-r0.top)-yPct(items[idx].y)/100*S0;
+      var r0=elMap.getBoundingClientRect(), S0=mapW()*view.s;
+      var offX=(ev.clientX-r0.left)-(xPct(items[idx].x)/100*S0+view.tx);
+      var offY=(ev.clientY-r0.top)-(yPct(items[idx].y)/100*S0+view.ty);
       function move(e){
-        var r=elWorld.getBoundingClientRect(), S=r.width;
-        var px=clamp((e.clientX-r.left)-offX, PAD*S, (1-PAD)*S);
-        var py=clamp((e.clientY-r.top)-offY, PAD*S, (1-PAD)*S);
-        var x=round10(clamp(((px/S*100)-50)/HALF*5, -5, 5));
-        var y=round10(clamp((50-(py/S*100))/HALF*5, -5, 5));
+        var r=elMap.getBoundingClientRect(), S=mapW()*view.s;
+        var qx=clamp((e.clientX-r.left)-offX-view.tx, PAD*S, (1-PAD)*S);
+        var qy=clamp((e.clientY-r.top)-offY-view.ty, PAD*S, (1-PAD)*S);
+        var x=round10(clamp(((qx/S*100)-50)/HALF*5, -5, 5));
+        var y=round10(clamp((50-(qy/S*100))/HALF*5, -5, 5));
         items[idx].x=x; items[idx].y=y; updateOne(idx);
       }
       function up(e){
@@ -389,7 +406,7 @@
   elListSearch.addEventListener('input', function(){ listFilter=elListSearch.value; render(); });
 
   /* ============================ ZOOM / PAN ============================ */
-  var MAXZ = 12, view = {s:1, tx:0, ty:0};
+  var MAXZ = 12;
   var elReadout=document.getElementById('fmReadout'), elViewNote=document.getElementById('fmViewNote'),
       elShowAll=document.getElementById('fmShowAll');
   function clampView(){
@@ -399,8 +416,9 @@
   }
   function applyView(){
     clampView();
-    elWorld.style.transform='translate('+view.tx.toFixed(2)+'px,'+view.ty.toFixed(2)+'px) scale('+view.s.toFixed(4)+')';
-    elWorld.style.setProperty('--inv',(1/view.s).toFixed(4));
+    var W=mapW(), vw=100/view.s;
+    document.getElementById('fmSvg').setAttribute('viewBox',(-view.tx/(W*view.s)*100).toFixed(4)+' '+(-view.ty/(W*view.s)*100).toFixed(4)+' '+vw.toFixed(4)+' '+vw.toFixed(4));
+    posAll();
     elMap.classList.toggle('zoomed',view.s>1.001);
     elReadout.textContent='zoom '+view.s.toFixed(1)+'\u00d7';
   }
@@ -429,9 +447,9 @@
   });
   elMap.addEventListener('pointermove',function(e){
     // live coordinate readout (feel units under the cursor)
-    var r=elWorld.getBoundingClientRect();
+    var r=elMap.getBoundingClientRect();
     if(r.width){
-      var fx=(e.clientX-r.left)/r.width*100, fy=(e.clientY-r.top)/r.width*100;
+      var fx=((e.clientX-r.left)-view.tx)/(mapW()*view.s)*100, fy=((e.clientY-r.top)-view.ty)/(mapW()*view.s)*100;
       var gx=(fx-50)/HALF*5, gy=(50-fy)/HALF*5;
       if(Math.abs(gx)<=5.6 && Math.abs(gy)<=5.6) elReadout.textContent='X '+fmt(gx)+'  Y '+fmt(gy)+'  \u00b7  zoom '+view.s.toFixed(1)+'\u00d7';
       else elReadout.textContent='zoom '+view.s.toFixed(1)+'\u00d7';
