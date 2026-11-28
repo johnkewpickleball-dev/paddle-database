@@ -313,6 +313,8 @@ label.filter-label input[type=checkbox]{accent-color:var(--green);width:14px;hei
 .basic-feelbar-pointer-halo{stroke:rgba(15,23,42,.6);stroke-width:3.5}
 .basic-feelbar-pointer-line{stroke:#fff;stroke-width:1.5}
 .basic-feelbar-pointer{fill:#fff;stroke:rgba(15,23,42,.6);stroke-width:1}
+.basic-feelbar-tick{font-size:10px;font-weight:700;font-family:inherit;fill:var(--text);font-variant-numeric:tabular-nums}
+.basic-bar-cap{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:6px 0 0}
 .basic-feelbar-disabled{fill:var(--border)}
 .basic-feelbar-unavail{font-size:10.5px;fill:var(--muted);font-family:inherit}
 .basic-specs-grid{max-width:340px;margin:0 auto;text-align:left;border:1px solid var(--border);border-radius:8px;overflow:hidden}
@@ -1522,42 +1524,80 @@ function basicGaugeSection(title, sub, zones, labels, value){
 // text) rather than in a separate legend row above the track, per John's spec. Reuses the same
 // 3-step .basic-gauge-band-0/1/2 color ramp as the Power/Spin/Swing gauges for one consistent
 // palette across all four Basic Mode visuals.
-function basicFeelBarSVG(leftLabel, midLabel, rightLabel, value){
+// Generic flat zone bar (same look as the Feel bars): `labels` are the zone names left to right,
+// `widths` are each zone's share of the track (sum 1), `pos` is the pointer position 0..1 (null =
+// no data), and `tickText` (optional) is printed right above the pointer and travels with it.
+function basicBarSVG(labels, widths, pos, tickText, noDataText){
   const X0=6, TRACK=288, Y=28, H=16;
-  if(value==null || isNaN(value)){
+  if(pos==null || isNaN(pos)){
     return `<svg class="basic-feelbar-svg" viewBox="0 0 300 72" preserveAspectRatio="xMidYMid meet">
       <rect class="basic-feelbar-disabled" x="${X0}" y="${Y}" width="${TRACK}" height="${H}" rx="3"></rect>
-      <text class="basic-feelbar-unavail" x="${(X0+TRACK/2).toFixed(1)}" y="${Y+H+22}" text-anchor="middle">Not placed on the feel map yet.</text>
+      <text class="basic-feelbar-unavail" x="${(X0+TRACK/2).toFixed(1)}" y="${Y+H+22}" text-anchor="middle">${noDataText||'Not enough data yet.'}</text>
     </svg>`;
   }
-  const labels=[leftLabel, midLabel, rightLabel];
-  let bands='', labelsHtml='';
-  for(let i=0;i<3;i++){
-    const xa=X0+TRACK*(i/3), xb=X0+TRACK*((i+1)/3);
+  let bands='', labelsHtml='', acc=0;
+  for(let i=0;i<labels.length;i++){
+    const xa=X0+TRACK*acc, xb=X0+TRACK*(acc+widths[i]); acc+=widths[i];
     bands += `<rect class="basic-gauge-band basic-gauge-band-${i}" x="${xa.toFixed(2)}" y="${Y}" width="${(xb-xa).toFixed(2)}" height="${H}"></rect>`;
     labelsHtml += `<text class="basic-feelbar-band-label basic-feelbar-band-label-${i}" x="${((xa+xb)/2).toFixed(2)}" y="${(Y+H-4)}" text-anchor="middle">${labels[i]}</text>`;
   }
-  const clamped = Math.max(-5, Math.min(5, value));
-  const pct = (clamped+5)/10;
-  // Pointer starts at the track's left edge (X0, i.e. frac 0) and initBasicVisuals() animates
-  // it to X0+TRACK*pct -- "animate pointer min to actual value," per spec.
-  const pointer = `<g class="basic-feelbar-pointer-grp" data-x0="${X0}" data-track="${TRACK}" data-target="${pct.toFixed(4)}" data-y="${Y}" data-h="${H}">
+  const target = Math.max(0, Math.min(1, pos));
+  // Pointer starts at the track's left edge and initBasicVisuals() animates it to X0+TRACK*target.
+  const pointer = `<g class="basic-feelbar-pointer-grp" data-x0="${X0}" data-track="${TRACK}" data-target="${target.toFixed(4)}" data-y="${Y}" data-h="${H}">
     <line class="basic-feelbar-pointer-halo" x1="${X0}" y1="${Y-6}" x2="${X0}" y2="${Y+H+6}"></line>
     <line class="basic-feelbar-pointer-line" x1="${X0}" y1="${Y-6}" x2="${X0}" y2="${Y+H+6}"></line>
     <polygon class="basic-feelbar-pointer" points="${X0},${Y-6} ${X0-4},${Y-13} ${X0+4},${Y-13}"></polygon>
+    ${tickText?`<text class="basic-feelbar-tick" x="${X0}" y="${Y-17}" text-anchor="middle">${tickText}</text>`:''}
   </g>`;
   return `<svg class="basic-feelbar-svg" viewBox="0 0 300 72" preserveAspectRatio="xMidYMid meet">
     ${bands}${labelsHtml}${pointer}
   </svg>`;
 }
-// Same 3 equal zones the feel-bar SVG itself draws (-5..5 split into thirds); used only to
+// Feel bars: Neutral is 20% of the track (-1 to +1 on the -5..+5 scale) and each outer zone is 40%.
+const FEEL_WIDTHS=[0.4,0.2,0.4];
+function basicFeelBarSVG(leftLabel, midLabel, rightLabel, value){
+  if(value==null || isNaN(value)) return basicBarSVG([leftLabel,midLabel,rightLabel], FEEL_WIDTHS, null, null, 'Not placed on the feel map yet.');
+  return basicBarSVG([leftLabel,midLabel,rightLabel], FEEL_WIDTHS, (Math.max(-5,Math.min(5,value))+5)/10, null);
+}
+// Same 40/20/40 zones the feel-bar SVG draws (-5..5: Low -5 to -1, Neutral -1 to +1, High +1 to +5); used only to
 // build the plain-English answer line, not to re-derive the bar's own geometry.
 function basicFeelZoneLabel(value, labels){
   if(value==null || isNaN(value)) return null;
   const t=(Math.max(-5,Math.min(5,value))+5)/10;
-  if(t<1/3) return labels[0];
-  if(t<2/3) return labels[1];
+  if(t<0.4) return labels[0];
+  if(t<0.6) return labels[1];
   return labels[2];
+}
+// Flat zone-bar section (Spin and Hand Speed): title, orange answer line, then one bar with three
+// equal zones. `value` is a 0-100 score (already oriented so the LEFT zone is the low end), and
+// tickText, when given, is printed above the pointer.
+function basicBarSection(title, labels, value, tickText){
+  const frac = basicGaugeFraction(BASIC_THIRDS_ZONES, value);
+  const cur = basicGaugeCurrentLabel(BASIC_THIRDS_ZONES, labels, value);
+  return `<div class="basic-section">
+    <div class="basic-section-title">${title}</div>
+    ${value==null ? `<div class="basic-gauge-nodata">Not enough data for this paddle yet.</div>` : `
+      <div class="basic-gauge-answer">${cur}</div>
+      <div class="basic-feelbar">${basicBarSVG(labels,[1/3,1/3,1/3],frac,tickText)}</div>`}
+  </div>`;
+}
+// "Power-Pop Profile": a Power bar and a Pop bar, each Low / Medium / High (even thirds of the
+// 0-100 scaled scores). Pop is blank for paddles with no feel position yet, so that bar says so
+// instead of drawing a pointer at zero.
+function basicPowerPopSection(p){
+  const L=BASIC_SPIN_LABELS, Z=BASIC_THIRDS_ZONES;
+  const pw=p.powerScaled, pp=p.popScaled;
+  const okP=(pw!=null&&!isNaN(pw)), okQ=(pp!=null&&!isNaN(pp));
+  const pwL=okP?basicGaugeCurrentLabel(Z,L,pw):null, ppL=okQ?basicGaugeCurrentLabel(Z,L,pp):null;
+  const answer = (pwL&&ppL) ? `${pwL} Power, ${ppL} Pop` : (pwL ? `${pwL} Power` : (ppL ? `${ppL} Pop` : ''));
+  return `<div class="basic-section">
+    <div class="basic-section-title">Power-Pop Profile</div>
+    ${answer?`<div class="basic-gauge-answer">${answer}</div>`:''}
+    <div class="basic-bar-cap">Power</div>
+    <div class="basic-feelbar">${basicBarSVG(L,[1/3,1/3,1/3],okP?basicGaugeFraction(Z,pw):null,null,'Not enough data yet.')}</div>
+    <div class="basic-bar-cap">Pop</div>
+    <div class="basic-feelbar">${basicBarSVG(L,[1/3,1/3,1/3],okQ?basicGaugeFraction(Z,pp):null,null,'Pop not yet rated.')}</div>
+  </div>`;
 }
 function basicFeelSection(p){
   const fe = feelXYOfPaddle(p);
@@ -1593,7 +1633,9 @@ function basicSpecsSection(p){
     ['Width', fmtSpecVal(p.width,'in')],
     ['Thickness', fmtSpecVal(p.thickness,'mm')],
     ['Handle Length', fmtSpecVal(p.handleLength,'in')],
-    ['Static Weight', fmtSpecVal(p.weight,'oz')]
+    ['Static Weight', fmtSpecVal(p.weight,'oz')],
+    ['Swing Weight', fmtSpecVal(p.swingWeight)],
+    ['Twist Weight', fmtSpecVal(p.twistWeight)]
   ];
   return `<div class="basic-section">
     <div class="basic-section-title">Specs</div>
@@ -1623,8 +1665,11 @@ function initBasicVisuals(root){
   root.querySelectorAll('.basic-feelbar-pointer-grp[data-target]').forEach(grp=>{
     const x0=parseFloat(grp.getAttribute('data-x0')), track=parseFloat(grp.getAttribute('data-track')),
       target=parseFloat(grp.getAttribute('data-target')), y=parseFloat(grp.getAttribute('data-y')), h=parseFloat(grp.getAttribute('data-h'));
-    const halo=grp.querySelector('.basic-feelbar-pointer-halo'), line=grp.querySelector('.basic-feelbar-pointer-line'), poly=grp.querySelector('.basic-feelbar-pointer');
+    const halo=grp.querySelector('.basic-feelbar-pointer-halo'), line=grp.querySelector('.basic-feelbar-pointer-line'), poly=grp.querySelector('.basic-feelbar-pointer'),
+      tick=grp.querySelector('.basic-feelbar-tick');
+    const tickHalf = tick ? (tick.textContent.length*3.4+2) : 0;
     function setX(x){
+      if(tick){ tick.setAttribute('x', Math.max(x0+tickHalf, Math.min(x0+track-tickHalf, x)).toFixed(2)); }
       halo.setAttribute('x1',x.toFixed(2)); halo.setAttribute('x2',x.toFixed(2));
       line.setAttribute('x1',x.toFixed(2)); line.setAttribute('x2',x.toFixed(2));
       poly.setAttribute('points', x.toFixed(2)+','+(y-6)+' '+(x-4).toFixed(2)+','+(y-13)+' '+(x+4).toFixed(2)+','+(y-13));
@@ -1695,9 +1740,10 @@ function openModal(idx){
       ${dbPhotoBasic(p)}
 
       ${basicGaugeSection('How Powerful Is It?', null, BASIC_POWER_ZONES, BASIC_POWER_LABELS, p.kewcor)}
-      ${basicGaugeSection('How Much Spin?', null, BASIC_THIRDS_ZONES, BASIC_SPIN_LABELS, p.spinScaled)}
+      ${basicPowerPopSection(p)}
+      ${basicBarSection('How Much Spin?', BASIC_SPIN_LABELS, p.spinScaled, (p.spinRPM!=null&&!isNaN(p.spinRPM)&&p.spinRPM>0)?Math.round(p.spinRPM).toLocaleString('en-US')+' RPM':null)}
       ${basicFeelSection(p)}
-      ${basicGaugeSection('How Does It Swing?', null, BASIC_THIRDS_ZONES, BASIC_SWING_LABELS, p.swingResist)}
+      ${basicBarSection('How Does It Swing?', ['Light','Medium','Heavy'], (p.swingResist!=null&&!isNaN(p.swingResist))?(100-p.swingResist):null, null)}
       ${basicSpecsSection(p)}
 
       <button class="btn-nerd-mode" onclick="nerdMode(${idx})" title="Full Details/Metrics/Analytics">Want more details? Enter Nerd Mode</button>
