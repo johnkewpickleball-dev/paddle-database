@@ -410,6 +410,7 @@ function toggleTheme(){ var r=document.documentElement, n=r.getAttribute('data-t
   .price-main{font-size:16px;font-weight:600}
   .discount-code{font-size:10px;font-family:'DM Mono',monospace;background:var(--green-light);color:var(--green);padding:2px 6px;border-radius:4px;margin-top:2px;display:inline-block}
   .score-bars{grid-column:2;display:flex;flex-direction:column;gap:7px;align-items:center}
+  .score-bars.score-bars-fp{grid-column:3}
   .score-bar-wrap{width:100%;max-width:120px}
   .score-label{font-size:10px;color:var(--muted);text-align:center;margin-bottom:2px}
   .score-bar{height:5px;border-radius:3px;background:#e2e8f0;overflow:hidden}
@@ -1148,10 +1149,10 @@ function toggleTheme(){ var r=document.documentElement, n=r.getAttribute('data-t
         + '<div class="price-block"><div class="price-main">'+priceMain+'</div>'+strike
           + (p.discountCode?'<div class="discount-code">'+esc(p.discountCode)+'</div>':'')+'</div>'
         + '<div class="score-bars">'
-          + scoreBar('Firepower', p.firepower)
           + scoreBar('Power', p.powerScaled)
           + scoreBar('Pop', p.popScaled)
         + '</div>'
+        + '<div class="score-bars score-bars-fp">'+scoreBar('Firepower', p.firepower)+'</div>'
       + '</div>'
       + pclEngagementRow(p)
       + '</div>';
