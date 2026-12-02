@@ -406,12 +406,12 @@ function toggleTheme(){ var r=document.documentElement, n=r.getAttribute('data-t
   .metric{text-align:center}
   .metric-val{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
   .metric-lbl{font-size:10px;color:var(--muted);margin-top:1px}
-  .card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+  .card-footer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
   .price-main{font-size:16px;font-weight:600}
   .discount-code{font-size:10px;font-family:'DM Mono',monospace;background:var(--green-light);color:var(--green);padding:2px 6px;border-radius:4px;margin-top:2px;display:inline-block}
-  .score-bars{display:flex;flex-direction:column;gap:7px;align-items:flex-end}
-  .score-bar-wrap{width:120px}
-  .score-label{font-size:10px;color:var(--muted);text-align:right;margin-bottom:2px}
+  .score-bars{grid-column:2;display:flex;flex-direction:column;gap:7px;align-items:center}
+  .score-bar-wrap{width:100%;max-width:120px}
+  .score-label{font-size:10px;color:var(--muted);text-align:center;margin-bottom:2px}
   .score-bar{height:5px;border-radius:3px;background:#e2e8f0;overflow:hidden}
   .score-fill{height:100%;border-radius:3px;background:var(--green)}
   .card-strike{font-size:11px;color:var(--muted);text-decoration:line-through}
