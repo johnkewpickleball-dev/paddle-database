@@ -71,7 +71,9 @@
   .fm-dot .pt{display:block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 8px rgba(0,0,0,.6)}
   .fm-dot .nm{position:absolute;left:20px;top:50%;transform:translateY(-50%);white-space:nowrap;
               font-size:11px;font-weight:700;color:#fff;background:rgba(4,20,31,.78);padding:1px 6px;border-radius:6px;
-              max-width:150px;overflow:hidden;text-overflow:ellipsis}
+              max-width:150px;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .fm-dot.open{z-index:50}
+  .fm-dot.open .nm{max-width:none;overflow:visible;text-overflow:clip}
   .fm-dot.off{display:none}
   .fm-dot.l .nm{left:auto;right:20px}
   .fm-map.showall .fm-dot.off{display:block;opacity:.5}
@@ -96,6 +98,8 @@
   .fm-li{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:7px 9px}
   .fm-li .sw{width:12px;height:12px;border-radius:50%;border:1.5px solid #fff;flex:0 0 auto}
   .fm-li .lbl{flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fm-li .lbl{cursor:pointer}
+  .fm-li .lbl.open{white-space:normal;overflow:visible;word-break:break-word}
   .fm-li .xy{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
   .fm-li.off .lbl,.fm-li.off .xy{opacity:.45}
   .fm-eye,.fm-del{background:none;border:0;cursor:pointer;color:var(--muted);font-size:14px;line-height:1;padding:2px;flex:0 0 auto}
@@ -322,6 +326,7 @@
     if(listFilter) rows = rows.filter(function(r){ return matches(r.it.company+' '+r.it.paddle, listFilter); });
     rows.sort(function(a,b){ return a.it.paddle.localeCompare(b.it.paddle,undefined,{sensitivity:'base',numeric:true}); });
     if(!rows.length){ elList.innerHTML='<li class="fm-empty">No matches.</li>'; return; }
+    elList.onclick=function(e){ var l=e.target.closest&&e.target.closest('.lbl'); if(l) l.classList.toggle('open'); };
     elList.innerHTML = rows.map(function(r){
       var it=r.it, idx=r.idx;
       return '<li class="fm-li'+(it.on?'':' off')+'" data-idx="'+idx+'">'
@@ -358,10 +363,13 @@
         var y=round10(clamp((50-(qy/S*100))/HALF*5, -5, 5));
         items[idx].x=x; items[idx].y=y; updateOne(idx);
       }
+      var sx=ev.clientX, sy=ev.clientY, onName=!!(ev.target.closest && ev.target.closest('.nm'));
       function up(e){
         dot.releasePointerCapture(ev.pointerId);
         dot.removeEventListener('pointermove',move);
         dot.removeEventListener('pointerup',up);
+        // A tap on the name (no drag) expands or collapses the full paddle name instead of saving.
+        if(onName && Math.abs(e.clientX-sx)<4 && Math.abs(e.clientY-sy)<4){ dot.classList.toggle('open'); return; }
         write([rowOf(items[idx])]);
       }
       dot.addEventListener('pointermove',move);
