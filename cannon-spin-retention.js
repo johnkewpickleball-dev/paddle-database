@@ -3,7 +3,7 @@
    named in "note". Loss is positive for spin lost, negative for spin gained. Published results are never recomputed. */
 window.CANNON_SPIN={
  "meta": {
-  "updated": "2026-11-26",
+  "updated": "2026-12-08",
   "ball": "LT Pro 48",
   "inboundMph": 60,
   "wearMph": 70,
@@ -13,7 +13,7 @@ window.CANNON_SPIN={
    12,
    20
   ],
-  "count": 54,
+  "count": 58,
   "verdictRules": {
    "Measurable gain": "ciHi < 0",
    "Holds": "ciLo <= 0 and ciHi <= 12",
@@ -1195,6 +1195,82 @@ window.CANNON_SPIN={
     "type": "grit-infused peel-ply",
     "particle": "silicon carbide"
    }
+  },
+  {
+   "name": "Franklin WHIP",
+   "keys": [
+    "Franklin||WHIP 14mm Elongated",
+    "Franklin||WHIP 14mm Hybrid",
+    "Franklin||WHIP 16mm Elongated"
+   ],
+   "loss": -4.2,
+   "band": "Holds",
+   "conf": "high",
+   "ciLo": -9.9,
+   "ciHi": 1.4,
+   "newRpm": 2048.3,
+   "wornRpm": 2134.8,
+   "nNew": 10,
+   "nWorn": 10,
+   "note": "All shapes. Hybrid shape tested.",
+   "grit": {
+    "name": "GritLock",
+    "type": "grit-infused peel-ply",
+    "particle": "silicon carbide"
+   }
+  },
+  {
+   "name": "Friday Aura Pro Tour",
+   "keys": [],
+   "loss": 2.8,
+   "band": "Holds",
+   "conf": "high",
+   "ciLo": -2.2,
+   "ciHi": 7.7,
+   "newRpm": 2649.8,
+   "wornRpm": 2576.6,
+   "nNew": 10,
+   "nWorn": 10,
+   "note": "Elongated MPP shape tested."
+  },
+  {
+   "name": "Gearbox GBX Power V2",
+   "keys": [],
+   "loss": 15.3,
+   "band": "Moderate loss",
+   "conf": "medium",
+   "ciLo": 9.8,
+   "ciHi": 20.9,
+   "newRpm": 2112.8,
+   "wornRpm": 1788.5,
+   "nNew": 10,
+   "nWorn": 10,
+   "note": "Flat Top shape tested.",
+   "grit": {
+    "name": "SpinLock",
+    "type": "grit-infused peel-ply",
+    "particle": "silicon carbide"
+   }
+  },
+  {
+   "name": "Selkirk Boomstik ST, Unit 3",
+   "keys": [],
+   "loss": 13.7,
+   "band": "Moderate loss",
+   "conf": "medium",
+   "ciLo": 7.0,
+   "ciHi": 20.3,
+   "newRpm": 2348.3,
+   "wornRpm": 2027.7,
+   "nNew": 10,
+   "nWorn": 10,
+   "note": "Elongated shape tested. Third unit, new Red surface.",
+   "grit": {
+    "name": "InfiniGrit Ultra",
+    "type": "bonded grit particles",
+    "particle": null
+   },
+   "dbKey": "Selkirk||LABS Project Boomstik ST – Elongated"
   }
  ]
 };
