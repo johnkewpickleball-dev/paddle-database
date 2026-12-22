@@ -3,7 +3,7 @@
    named in "note". Loss is positive for spin lost, negative for spin gained. Published results are never recomputed. */
 window.CANNON_SPIN={
  "meta": {
-  "updated": "2026-12-08",
+  "updated": "2026-12-22",
   "ball": "LT Pro 48",
   "inboundMph": 60,
   "wearMph": 70,
@@ -13,7 +13,7 @@ window.CANNON_SPIN={
    12,
    20
   ],
-  "count": 58,
+  "count": 62,
   "verdictRules": {
    "Measurable gain": "ciHi < 0",
    "Holds": "ciLo <= 0 and ciHi <= 12",
@@ -1067,7 +1067,8 @@ window.CANNON_SPIN={
   {
    "name": "Honolulu J6CR M105 Blue Grit",
    "keys": [
-    "Honolulu Pickleball Co.||J6CR M105 Blue Grit"
+    "Honolulu Pickleball Co.||J6CR M105 Blue Grit",
+    "Honolulu Pickleball Co.||J2CR M105 Blue Grit"
    ],
    "loss": -4.2,
    "band": "Holds",
@@ -1078,7 +1079,7 @@ window.CANNON_SPIN={
    "wornRpm": 2147.2,
    "nNew": 10,
    "nWorn": 10,
-   "note": "",
+   "note": "All M105 shapes. J6CR shape tested.",
    "grit": {
     "name": "Crystal Blue Endurance Grit",
     "type": "grit-infused peel-ply",
@@ -1221,7 +1222,10 @@ window.CANNON_SPIN={
   },
   {
    "name": "Friday Aura Pro Tour",
-   "keys": [],
+   "keys": [
+    "Friday||Aura Pro Tour MPP",
+    "Friday||Aura Pro Tour EPP"
+   ],
    "loss": 2.8,
    "band": "Holds",
    "conf": "high",
@@ -1231,11 +1235,18 @@ window.CANNON_SPIN={
    "wornRpm": 2576.6,
    "nNew": 10,
    "nWorn": 10,
-   "note": "Elongated MPP shape tested."
+   "note": "MPP version tested. Applied to the EPP version.",
+   "grit": {
+    "name": "Durable Grit",
+    "type": null,
+    "particle": null
+   }
   },
   {
    "name": "Gearbox GBX Power V2",
-   "keys": [],
+   "keys": [
+    "Gearbox||GBX Power V2"
+   ],
    "loss": 15.3,
    "band": "Moderate loss",
    "conf": "medium",
@@ -1271,6 +1282,92 @@ window.CANNON_SPIN={
     "particle": null
    },
    "dbKey": "Selkirk||LABS Project Boomstik ST – Elongated"
+  },
+  {
+   "name": "Aireo Cyclone GrabTech",
+   "keys": [
+    "Aireo||Cyclone GrabTech Elongated",
+    "Aireo||Cyclone GrabTech Hybrid"
+   ],
+   "loss": 0.9,
+   "band": "Holds",
+   "conf": "high",
+   "ciLo": -4.7,
+   "ciHi": 6.6,
+   "newRpm": 2490.0,
+   "wornRpm": 2467.0,
+   "nNew": 10,
+   "nWorn": 10,
+   "note": "All shapes. Hybrid shape tested.",
+   "grit": {
+    "name": "GrabTech",
+    "type": null,
+    "particle": null
+   }
+  },
+  {
+   "name": "Luzz Inferno 2 M3",
+   "keys": [
+    "Luzz||Inferno 2 M3",
+    "Luzz||Inferno 2 M3 Tama"
+   ],
+   "loss": 4.8,
+   "band": "Holds",
+   "conf": "high",
+   "ciLo": -1.1,
+   "ciHi": 10.8,
+   "newRpm": 2413.3,
+   "wornRpm": 2296.5,
+   "nNew": 10,
+   "nWorn": 10,
+   "note": "Includes the Tama variant.",
+   "grit": {
+    "name": "AERO-GREEN·SiC",
+    "type": null,
+    "particle": "silicon carbide"
+   }
+  },
+  {
+   "name": "Ronbus Refoam V2",
+   "keys": [
+    "Ronbus||Refoam 2 R3.16"
+   ],
+   "loss": 5.3,
+   "band": "Moderate loss",
+   "conf": "medium",
+   "ciLo": -4.2,
+   "ciHi": 14.9,
+   "newRpm": 2166.1,
+   "wornRpm": 2050.6,
+   "nNew": 10,
+   "nWorn": 10,
+   "note": "R3.16 shape tested. Does not apply to Refoam V1.",
+   "grit": {
+    "name": "NanoBond II",
+    "type": null,
+    "particle": null
+   }
+  },
+  {
+   "name": "Thrive Fury 2",
+   "keys": [
+    "Thrive||Fury 2"
+   ],
+   "loss": 11.2,
+   "band": "Moderate loss",
+   "conf": "high",
+   "ciLo": 2.6,
+   "ciHi": 19.9,
+   "newRpm": 2072.6,
+   "wornRpm": 1840.1,
+   "nNew": 10,
+   "nWorn": 10,
+   "note": "Elongated shape tested.",
+   "grit": {
+    "name": "Durable Grit",
+    "type": null,
+    "particle": null
+   }
   }
  ]
 };
