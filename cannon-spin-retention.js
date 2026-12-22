@@ -734,7 +734,12 @@ window.CANNON_SPIN={
    "wornRpm": 1765.4,
    "nNew": 10,
    "nWorn": 10,
-   "note": ""
+   "note": "",
+   "grit": {
+    "name": "AERO-GREEN·SiC",
+    "type": "grit-infused peel-ply",
+    "particle": "silicon carbide"
+   }
   },
   {
    "name": "Selkirk LABS Project Boomstik ST",
@@ -1237,9 +1242,9 @@ window.CANNON_SPIN={
    "nWorn": 10,
    "note": "MPP version tested. Applied to the EPP version.",
    "grit": {
-    "name": "Durable Grit",
-    "type": null,
-    "particle": null
+    "name": null,
+    "type": "grit-infused peel-ply",
+    "particle": "silicon carbide"
    }
   },
   {
@@ -1323,7 +1328,7 @@ window.CANNON_SPIN={
    "note": "Includes the Tama variant.",
    "grit": {
     "name": "AERO-GREEN·SiC",
-    "type": null,
+    "type": "grit-infused peel-ply",
     "particle": "silicon carbide"
    }
   },
@@ -1344,7 +1349,7 @@ window.CANNON_SPIN={
    "note": "R3.16 shape tested. Does not apply to Refoam V1.",
    "grit": {
     "name": "NanoBond II",
-    "type": null,
+    "type": "friction-based, rubber-like surface",
     "particle": null
    }
   },
@@ -1365,8 +1370,8 @@ window.CANNON_SPIN={
    "note": "Elongated shape tested.",
    "grit": {
     "name": "Durable Grit",
-    "type": null,
-    "particle": null
+    "type": "grit-infused peel-ply",
+    "particle": "silicon carbide"
    }
   }
  ]
